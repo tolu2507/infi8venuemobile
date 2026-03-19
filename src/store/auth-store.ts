@@ -1,5 +1,5 @@
-import { create } from 'zustand';
 import { AUTH_TOKEN_KEY, Storage } from '@/lib/storage';
+import { create } from 'zustand';
 
 export const USER_DATA_KEY = 'user_data';
 export const THEME_KEY = 'app_theme';
@@ -15,6 +15,10 @@ export interface User {
   id: string;
   email: string;
   user_metadata: UserMetadata;
+  staffId: string;
+  staffRole: string;
+  venueName: string;
+  restaurantName: string;
   last_sign_in_at: string;
   created_at: string;
   updated_at: string;
@@ -44,7 +48,7 @@ export const useAuthStore = create<AuthState>((set) => ({
         Storage.get(USER_DATA_KEY),
         Storage.get(THEME_KEY),
       ]);
-      
+
       let user = null;
       if (userData) {
         try {

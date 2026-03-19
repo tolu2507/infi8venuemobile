@@ -46,13 +46,19 @@ export default function ProfileScreen() {
             <InfoRow 
               icon="account-outline" 
               label="Role" 
-              value={user?.user_metadata?.role || 'Staff'} 
+              value={user?.staffRole || 'Staff'} 
+            />
+            <ThemedView style={styles.divider} />
+            <InfoRow 
+              icon="account-outline" 
+              label="Staff ID" 
+              value={user?.staffId || 'Staff'} 
             />
             <ThemedView style={styles.divider} />
             <InfoRow 
               icon="storefront-outline" 
-              label="Venue ID" 
-              value={user?.user_metadata?.venue_id || 'N/A'} 
+              label="Venue" 
+              value={user?.venueName || 'N/A'} 
               valueStyle={styles.venueId}
             />
           </ThemedView>

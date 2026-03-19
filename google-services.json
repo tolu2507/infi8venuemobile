@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1091864902596",
+    "project_id": "infini8venue",
+    "storage_bucket": "infini8venue.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1091864902596:android:a1008be2e2745375fe8291",
+        "android_client_info": {
+          "package_name": "com.infini8venue.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAe1ErIPc0Tnfb9jtKQIzaWpU0Kw-ACz-Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -137,7 +137,7 @@ export default function StaffOrdersScreen() {
                                 {user?.user_metadata?.full_name || 'Staff Member'}
                             </ThemedText>
                             <ThemedText themeColor="textSecondary" style={styles.roleText}>
-                                {user?.user_metadata?.role || staffRole} • {orders.length} orders
+                                {user?.staffRole} • {orders.length} orders
                             </ThemedText>
                         </ThemedView>
                     </ThemedView>

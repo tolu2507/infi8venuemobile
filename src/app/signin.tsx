@@ -1,3 +1,4 @@
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import React, { useState } from 'react';
 import {
     ActivityIndicator,
@@ -6,11 +7,9 @@ import {
     Platform,
     StyleSheet,
     TextInput,
-    TouchableOpacity,
-    View,
+    TouchableOpacity
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -37,8 +36,13 @@ export default function SignInScreen() {
         try {
             const data: any = await ApiClient.post('/api/staff/signin', { email, password });
             console.log({ data })
-            if (data.token && data.user) {
-                await signIn(data.token, data.user);
+            const { staffId, staffRole, venueName, user, token } = data;
+            if (token && user) {
+                await signIn(token, {
+                    ...user, staffId,
+                    staffRole,
+                    venueName,
+                });
                 // Navigation will be handled automatically by _layout.tsx based on isAuthenticated
             } else {
                 throw new Error('Authentication failed');
