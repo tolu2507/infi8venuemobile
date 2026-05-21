@@ -1,8 +1,11 @@
 import axios from 'axios';
 import { Storage, AUTH_TOKEN_KEY } from './storage';
 
-// Update this to your production API URL
-const BASE_URL = 'https://youdine.online';
+// In development, point to your computer's local network IP address instead of localhost.
+// Your computer's current local network IP is: 192.168.0.183
+const BASE_URL = __DEV__ 
+  ? 'http://192.168.0.183:3000' 
+  : 'https://youdine.online';
 
 const ApiClient = axios.create({
   baseURL: BASE_URL,

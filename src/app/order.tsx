@@ -1,4 +1,5 @@
 import { OrderCard } from '@/components/explorcard';
+import { PendingAssignmentCard } from '@/components/PendingAssignmentCard';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useEffect, useState } from 'react';
@@ -39,12 +40,21 @@ export default function StaffOrdersScreen() {
         if (showLoading) setLoading(true);
         try {
             const data: any = await ApiClient.get('/api/order/staff-orders');
-            console.log('staff orders', data)
-            if (Array.isArray(data.orders)) {
-                setOrders(data.orders);
+            console.log('staff orders', data);
+            
+            let combinedOrders: any[] = [];
+            if (Array.isArray(data.pendingAssignments)) {
+                const mappedPending = data.pendingAssignments.map((o: any) => ({
+                    ...o,
+                    isPendingAssignment: true
+                }));
+                combinedOrders = [...mappedPending];
             }
+            if (Array.isArray(data.orders)) {
+                combinedOrders = [...combinedOrders, ...data.orders];
+            }
+            setOrders(combinedOrders);
 
-            // If we don't have staff info yet, we might need a separate call or it might be in the response
             if (data.role) {
                 setStaffRole(data.role);
             }
@@ -58,6 +68,35 @@ export default function StaffOrdersScreen() {
             setRefreshing(false);
         }
     }, []);
+
+    const handleAcceptAssignment = async (orderId: string) => {
+        try {
+            await ApiClient.post('/api/order/accept-assignment', {
+                orderId,
+                role: staffRole,
+                staffId: staffId,
+            });
+            // Snappily refetch orders: it will now return in regular active orders list
+            await fetchOrders();
+        } catch (error: any) {
+            Alert.alert('Accept Failed', error.message || 'Could not accept assignment');
+        }
+    };
+
+    const handleDeclineAssignment = async (orderId: string, reason?: string) => {
+        try {
+            await ApiClient.post('/api/order/decline-assignment', {
+                orderId,
+                role: staffRole,
+                staffId: staffId,
+                reason,
+            });
+            // snappily remove from state
+            setOrders((prevOrders) => prevOrders.filter((order) => order.id !== orderId));
+        } catch (error: any) {
+            Alert.alert('Decline Failed', error.message || 'Could not decline assignment');
+        }
+    };
 
     useEffect(() => {
         fetchOrders(true);
@@ -149,15 +188,28 @@ export default function StaffOrdersScreen() {
                 <FlatList
                     data={orders}
                     keyExtractor={(item) => item.id}
-                    renderItem={({ item }) => (
-                        <OrderCard
-                            order={item}
-                            staffRole={staffRole}
-                            staffId={staffId}
-                            onUpdateStatus={handleUpdateItemStatus}
-                            onResolveCall={handleResolveWaiterCall}
-                        />
-                    )}
+                    renderItem={({ item }) => {
+                        if (item.isPendingAssignment) {
+                            return (
+                                <PendingAssignmentCard
+                                    order={item}
+                                    staffRole={staffRole}
+                                    staffId={staffId}
+                                    onAccept={handleAcceptAssignment}
+                                    onDecline={handleDeclineAssignment}
+                                />
+                            );
+                        }
+                        return (
+                            <OrderCard
+                                order={item}
+                                staffRole={staffRole}
+                                staffId={staffId}
+                                onUpdateStatus={handleUpdateItemStatus}
+                                onResolveCall={handleResolveWaiterCall}
+                            />
+                        );
+                    }}
                     contentContainerStyle={[
                         styles.listContent,
                         orders.length === 0 && { flex: 1 }
